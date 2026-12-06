@@ -20,6 +20,7 @@ from ._features import KINDS, Feature, read_features
 from ._library import (
     CELL_LENGTHS_POINTER,
     CELL_PAIRS_POINTER,
+    CLIP_BOUNDARY,
     CONNECTIONS_POINTER,
     FEATURES_POINTER,
     FIX_NEIGHBORS,
@@ -995,10 +996,15 @@ def _grid(mesh, build):
         api.triangle_utils_grid_free(grid)
 
 
-def voronoi(mesh):
+def voronoi(mesh, clip_boundary=False):
     """The Voronoi grid of a conforming Delaunay mesh: a cell around each
-    vertex, centered on it."""
-    return _grid(mesh, _api().triangle_utils_mesh_voronoi)
+    vertex, centered on it; with clip_boundary, a corner beyond the boundary,
+    a hole's included, where a triangle there is obtuse, is put on it."""
+    flags = CLIP_BOUNDARY if clip_boundary else 0
+    return _grid(
+        mesh,
+        lambda handle, grid: _api().triangle_utils_mesh_voronoi(handle, flags, grid),
+    )
 
 
 def _center(center):
